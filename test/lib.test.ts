@@ -1,10 +1,10 @@
 import type { Lookup } from "@dotquad/net";
 import { describe, expect, it } from "vitest";
-import { links } from "../src/lib/links";
-import { parseQuery } from "../src/lib/query";
-import { fixFirst, plain, problemCount, reportText } from "../src/lib/report";
-import { addressRows, domainRows, privacyLabel, reservedRange, subnetRows } from "../src/lib/rows";
-import type { Report } from "../src/lib/types";
+import { links } from "../extension/src/lib/links";
+import { parseQuery } from "../extension/src/lib/query";
+import { fixFirst, plain, problemCount, reportText } from "../extension/src/lib/report";
+import { addressRows, domainRows, privacyLabel, reservedRange, subnetRows } from "../extension/src/lib/rows";
+import type { Report } from "../extension/src/lib/types";
 
 describe("parseQuery", () => {
   it.each([
@@ -72,9 +72,7 @@ describe("address rows", () => {
 
   it("names a VPN, a relay and an address that wasn't checked", () => {
     const p = lookup.privacy!;
-    expect(privacyLabel({ ...p, vpn: true, hosting: true, provider: "Example" })).toBe(
-      "VPN, Hosting (Example)",
-    );
+    expect(privacyLabel({ ...p, vpn: true, hosting: true, provider: "Example" })).toBe("VPN, Hosting (Example)");
     expect(privacyLabel({ ...p, hosting: true, relay: "iCloud Private Relay" } as typeof p)).toBe(
       "iCloud Private Relay",
     );
@@ -125,10 +123,7 @@ describe("domain rows", () => {
         },
       },
     });
-    expect(rows.filter((r) => r.label === "Mail server").map((r) => r.value)).toEqual([
-      "a.example",
-      "b.example",
-    ]);
+    expect(rows.filter((r) => r.label === "Mail server").map((r) => r.value)).toEqual(["a.example", "b.example"]);
     expect(rows.find((r) => r.id === "age")?.flag).toBe(true);
     expect(rows.find((r) => r.id === "registered")?.value).toBe("August 14, 1995");
   });
@@ -161,9 +156,7 @@ describe("report", () => {
   };
 
   it("copies only the problems", () => {
-    expect(reportText(report)).toBe(
-      "example.com: C, 1 problem\n\nEmail: A\n- No reports. Add rua=<you>.",
-    );
+    expect(reportText(report)).toBe("example.com: C, 1 problem\n\nEmail: A\n- No reports. Add rua=<you>.");
     expect(problemCount(0)).toBe("No problems found");
   });
 
@@ -191,6 +184,15 @@ describe("report", () => {
 });
 
 it("tags links to dotquad.app", () => {
-  expect(links.asn("AS15169")).toBe("https://dotquad.app/asn/15169?ref=raycast");
-  expect(links.report("example.com")).toBe("https://dotquad.app/check/example.com?ref=raycast");
+  expect(links.asn("AS15169")).toBe("https://dotquad.app/asn/15169");
+  expect(links.report("example.com")).toBe("https://dotquad.app/check/example.com");
+});
+
+it("reads every way of writing an IPv6 address", () => {
+  const ip = (value: string) => ({ kind: "ip", value });
+  expect(parseQuery("2001:db8::")).toEqual(ip("2001:db8::"));
+  expect(parseQuery("(2001:db8::),")).toEqual(ip("2001:db8::"));
+  expect(parseQuery("[2001:0db8:0000:0000:0000:0000:0000:0001]:443")).toEqual(ip("2001:db8::1"));
+  expect(parseQuery("8.8.8.8:")).toEqual(ip("8.8.8.8"));
+  expect(parseQuery("1.5")).toBeNull();
 });

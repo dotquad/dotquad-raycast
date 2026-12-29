@@ -17,7 +17,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+          cache-dependency-path: "**/package-lock.json"
+      - run: npm ci && npm --prefix extension ci
       - run: npm test
       - run: npm run build
+        working-directory: extension
       - run: npm run lint
+        working-directory: extension

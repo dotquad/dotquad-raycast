@@ -13,8 +13,8 @@ import {
   steadyRate,
   type Line,
   type Plan,
-} from "../src/lib/speed";
-import { speedRows } from "../src/lib/speed-rows";
+} from "../extension/src/lib/speed";
+import { speedRows } from "../extension/src/lib/speed-rows";
 
 // The website's and command line's cases, plus this engine's own two differences.
 
