@@ -11,5 +11,8 @@ export const links = {
   report: (domain: string) => siteLink(`/check/${encodeURIComponent(domain)}`),
   dns: (domain: string) => siteLink("/dns/", { q: domain }),
   asn: (asn: string) => siteLink(`/asn/${asn.replace(/^as/i, "")}`),
+  vpn: () => siteLink("/vpn-test/"),
+  speed: () => siteLink("/speed-test/"),
+  link: (url: string) => siteLink("/link-check/", { q: url }),
   subnet: (cidr: string) => siteLink("/subnet/", { q: cidr }),
 };

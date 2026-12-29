@@ -47,3 +47,18 @@ export interface Whois {
   abuse_email: string | null;
   age?: { level: "danger" | "warning" | "good"; title: string; detail: string } | null;
 }
+
+/** "Is this link safe?" It never answers yes: no warning signs isn't a guarantee. */
+export interface LinkCheck {
+  url: string;
+  /** Where it ends up. `status` is null when nothing answered. */
+  final: { url: string; domain: string; status: number | null };
+  redirects: { url: string; status: number }[];
+  signals: {
+    id: string;
+    level: "danger" | "warning" | "info" | "good";
+    title: string;
+    detail: string;
+  }[];
+  verdict: "warning_signs" | "caution" | "no_warning_signs";
+}

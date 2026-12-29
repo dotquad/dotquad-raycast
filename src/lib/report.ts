@@ -11,12 +11,23 @@ export function problemCount(n: number): string {
   return n === 1 ? "1 problem" : `${n} problems`;
 }
 
+/** The three problems that cost the grade the most. */
+export const fixFirst = (r: Report): Finding[] =>
+  r.sections
+    .flatMap((s) => s.findings)
+    .filter((f) => f.level === "fail" || f.level === "warn")
+    .sort((a, b) => b.points - a.points)
+    .slice(0, 3);
+
 export function sectionGrade(s: ReportSection): string {
   return s.grade ?? (s.status === "not_applicable" ? "Doesn't apply" : "Not checked");
 }
 
-/** Finding text is plain, and can hold characters Markdown would swallow, such as `<address>`. */
-export const plain = (text: string) => text.replace(/[\\`*_[\]<>#|~]/g, "\\$&");
+/**
+ * Finding text is plain, and can hold characters Markdown would swallow, such as `<address>`. The
+ * dots, colons and @ stop Raycast turning an address in it into a link to click.
+ */
+export const plain = (text: string) => text.replace(/[\\`*_[\]<>#|~.:@]/g, "\\$&");
 
 /** The report as plain text, for a ticket or a chat. */
 export function reportText(r: Report): string {

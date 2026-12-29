@@ -1,5 +1,5 @@
 import { createClient } from "@dotquad/net";
-import type { DnsName, Report, Whois } from "./types";
+import type { DnsName, LinkCheck, Report, Whois } from "./types";
 
 /**
  * Dotquad's keyless routes, the ones its browser extension uses. They share the website's limits
@@ -17,6 +17,7 @@ export const api = {
   ip: (ip: string) => client.ip(ip),
   asn: (asn: string) => client.whois(asn) as Promise<unknown> as Promise<Whois>,
   check: (domain: string) => client.check(domain) as Promise<unknown> as Promise<Report>,
+  link: (url: string) => client.link(url) as Promise<unknown> as Promise<LinkCheck>,
   /** DNS and registration together. One can fail and the other still shows. */
   async domain(domain: string): Promise<DomainInfo> {
     const [dns, whois] = await Promise.allSettled([client.dns(domain), client.whois(domain)]);

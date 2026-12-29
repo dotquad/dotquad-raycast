@@ -2,7 +2,14 @@ import { Action, ActionPanel, Color, Icon, List, type Image } from "@raycast/api
 import { usePromise } from "@raycast/utils";
 import { api } from "../lib/api";
 import { links } from "../lib/links";
-import { plain, problemCount, reportText, sectionGrade, sortFindings } from "../lib/report";
+import {
+  fixFirst,
+  plain,
+  problemCount,
+  reportText,
+  sectionGrade,
+  sortFindings,
+} from "../lib/report";
 import type { Finding, Report } from "../lib/types";
 import { COPY_ALL, COPY_JSON, Failure, FLAG, gradeColor, OPEN, RELOAD, SIGNAL } from "../lib/ui";
 
@@ -65,11 +72,13 @@ function ReportItems({ report, reload }: { report: Report; reload: () => void })
     </ActionPanel>
   );
 
+  const first = fixFirst(report);
   const overview = [
     `# ${plain(report.domain)}: ${report.grade ?? "not graded"}`,
     report.grade
-      ? `${problemCount(report.problems)}.`
+      ? `${problemCount(report.problems)}.${first.length > 1 ? " Fix these first:" : ""}`
       : "Dotquad couldn't grade this domain. That isn't a warning on its own.",
+    first.map((f, i) => `${i + 1}. ${plain(f.title)}`).join("\n"),
   ].join("\n\n");
 
   return (

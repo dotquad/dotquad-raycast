@@ -2,7 +2,7 @@ import type { Lookup } from "@dotquad/net";
 import { describe, expect, it } from "vitest";
 import { links } from "../src/lib/links";
 import { parseQuery } from "../src/lib/query";
-import { plain, problemCount, reportText } from "../src/lib/report";
+import { fixFirst, plain, problemCount, reportText } from "../src/lib/report";
 import { addressRows, domainRows, privacyLabel, reservedRange, subnetRows } from "../src/lib/rows";
 import type { Report } from "../src/lib/types";
 
@@ -167,8 +167,26 @@ describe("report", () => {
     expect(problemCount(0)).toBe("No problems found");
   });
 
+  it("puts the costliest problems first, three at most", () => {
+    const findings = [3, 20, 10, 15].map((points) => ({
+      id: String(points),
+      level: "fail" as const,
+      title: "",
+      detail: "",
+      points,
+    }));
+    const sections = [{ ...report.sections[0], findings }];
+    expect(fixFirst({ ...report, sections }).map((f) => f.points)).toEqual([20, 15, 10]);
+    expect(fixFirst(report).map((f) => f.id)).toEqual(["rua"]);
+  });
+
+  it("never makes an address in the text clickable", () => {
+    expect(plain("www.example.com")).toBe("www\\.example\\.com");
+    expect(plain("https://a.example")).toBe("https\\://a\\.example");
+  });
+
   it("keeps placeholders visible in Markdown", () => {
-    expect(plain("rua=mailto:<an_address>")).toBe("rua=mailto:\\<an\\_address\\>");
+    expect(plain("rua=mailto:<an_address>")).toBe("rua=mailto\\:\\<an\\_address\\>");
   });
 });
 

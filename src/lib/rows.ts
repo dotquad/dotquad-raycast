@@ -16,6 +16,8 @@ export interface Row {
   label: string;
   value: string;
   source?: string | null;
+  /** A few words beside the value, such as what a number means. */
+  note?: string;
   /** Worth a second look: a VPN address, or a domain registered last week. */
   flag?: boolean;
   /** An address, domain or ASN that can be looked up in turn. */
