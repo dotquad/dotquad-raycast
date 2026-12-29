@@ -1,0 +1,88 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "dotquad",
+  "title": "Dotquad",
+  "description": "See your public IP and VPN status, look up any IP address or domain, and grade a domain's security.",
+  "icon": "icon.png",
+  "author": "dotquad",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Developer Tools",
+    "Web",
+    "Security"
+  ],
+  "keywords": [
+    "ip address",
+    "vpn",
+    "whois",
+    "dns",
+    "asn",
+    "subnet",
+    "domain"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "my-ip",
+      "title": "Show My IP",
+      "subtitle": "Dotquad",
+      "description": "Shows your public IP address, where it appears to be, its network, and whether it belongs to a VPN.",
+      "mode": "view"
+    },
+    {
+      "name": "look-up",
+      "title": "Look up IP or Domain",
+      "subtitle": "Dotquad",
+      "description": "Looks up an IP address, domain, ASN or CIDR range. Also works as a fallback command.",
+      "mode": "view",
+      "arguments": [
+        {
+          "name": "query",
+          "type": "text",
+          "placeholder": "IP, domain, ASN or CIDR",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "grade-domain",
+      "title": "Grade Domain",
+      "subtitle": "Dotquad",
+      "description": "Grades a domain from A+ to F on HTTPS, email, DNS, registration and DNSSEC, with a fix for each problem.",
+      "mode": "view",
+      "arguments": [
+        {
+          "name": "domain",
+          "type": "text",
+          "placeholder": "example.com",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "scripts": {
+    "dev": "ray develop",
+    "build": "ray build -e dist",
+    "lint": "ray lint",
+    "fix-lint": "ray lint --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "publish": "npx @raycast/api@latest publish"
+  },
+  "dependencies": {
+    "@dotquad/net": "^0.1.0",
+    "@raycast/api": "^2.18.1",
+    "@raycast/utils": "^2.3.3"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
