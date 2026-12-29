@@ -36,13 +36,16 @@ export default function Command() {
       {error ? (
         <Failure error={error} retry={again} />
       ) : result ? (
-        <Rows
-          rows={speedRows(result.speed, result.tunnel)}
-          url={links.speed()}
-          json={result.speed}
-          reload={again}
-          reloadTitle="Test Again"
-        />
+        // A heading here too: without one, the rows move up and the highlight lands on the next one.
+        <List.Section title="Result">
+          <Rows
+            rows={speedRows(result.speed, result.tunnel)}
+            url={links.speed()}
+            json={result.speed}
+            reload={again}
+            reloadTitle="Test Again"
+          />
+        </List.Section>
       ) : (
         <Running progress={progress} />
       )}
@@ -53,7 +56,7 @@ export default function Command() {
 function Running({ progress }: { progress?: Progress }) {
   const step = progress?.step ?? "latency";
   const live = progress?.live === undefined ? "Measuring…" : speedText(progress.live);
-  // In the result's order, so nothing moves when the test ends.
+  // In the result's order, so the highlighted row stays the same when the test ends.
   const rows = [
     {
       label: "Download",
