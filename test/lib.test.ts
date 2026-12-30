@@ -22,14 +22,26 @@ describe("parseQuery", () => {
     ["münchen.de", "domain", "xn--mnchen-3ya.de"],
     ["as15169", "asn", "AS15169"],
     ["10.0.0.0/22", "cidr", "10.0.0.0/22"],
+    ["2001:db8::/64", "cidr", "2001:db8::/64"],
   ])("%s is %s", (text, kind, value) => {
     expect(parseQuery(text)).toEqual({ kind, value });
   });
 
-  it.each(["", "hello", "1234", "1.5", "10/8", "two words.com", "8.8.8", "999.1.1.1"])(
-    "%s isn't something to look up",
-    (text) => expect(parseQuery(text)).toBeNull(),
-  );
+  it.each([
+    "",
+    "hello",
+    "1234",
+    "1.5",
+    "10/8",
+    "two words.com",
+    "8.8.8",
+    "999.1.1.1",
+    "12:34",
+    "8.8.8.8/33",
+    "10.0.0.0/240",
+    "2001:db8:1/64",
+    "2001:db8::/129",
+  ])("%s isn't something to look up", (text) => expect(parseQuery(text)).toBeNull());
 });
 
 const lookup: Lookup = {
@@ -83,6 +95,8 @@ describe("address rows", () => {
 describe("ranges", () => {
   it("knows private addresses without a request", () => {
     expect(reservedRange("10.0.0.1")).toBe("Private (RFC 1918)");
+    expect(reservedRange("::1")).toBe("Loopback");
+    expect(reservedRange("fe80::1")).toBe("Link-local");
     expect(reservedRange("8.8.8.8")).toBeNull();
     expect(reservedRange("2606:4700::1111")).toBeNull();
   });

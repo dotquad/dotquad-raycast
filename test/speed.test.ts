@@ -133,6 +133,21 @@ describe("a test", () => {
   });
 });
 
+it("counts the data a failed upload sent", async () => {
+  const line: Line = {
+    ping: async () => 10,
+    async transfer(way, bytes, _idle, _clock, moved) {
+      moved(bytes);
+      if (way === "upload") throw new Error("The upload stalled.");
+      return { bytes, ms: 1000, mbps: 100, spans: [] };
+    },
+  };
+  // One file reaches the cap, so each direction moves exactly that.
+  const plan = (bytes: number): Plan => ({ ...quick(bytes), sizes: [bytes], phaseMs: 50 });
+  const r = await measure(line, undefined, { download: plan(20_000_000), upload: plan(5_000_000) });
+  expect(r).toMatchObject({ upload_mbps: null, upload_error: "The upload stalled.", data_used_mb: 25 });
+});
+
 it("writes speeds plainly", () => {
   expect([8.42, 412.3, 1240].map(speedText)).toEqual(["8.4 Mbit/s", "412 Mbit/s", "1.24 Gbit/s"]);
 });
